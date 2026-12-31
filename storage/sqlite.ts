@@ -2,89 +2,57 @@ import * as SQLite from "expo-sqlite";
 import Course from "../model/Course";
 import Schedule from "../model/Schedule";
 
-const coursesDB = SQLite.openDatabase("courses.db");
+const coursesDB = SQLite.openDatabaseSync("courses.db");
 
 const init = async () => {
-  coursesDB.transaction((tx) => {
-    tx.executeSql(`CREATE TABLE IF NOT EXISTS courses (
-      crn INTEGER PRIMARY KEY NOT NULL, 
-      title TEXT NOT NULL, 
-      subject TEXT NOT NULL, 
-      description TEXT NOT NULL,
-      cid INTEGER NOT NULL,
-      section TEXT NOT NULL,
-      credits INTEGER NOT NULL);`);
-  });
-  coursesDB.transaction((tx) => {
-    tx.executeSql(`CREATE TABLE IF NOT EXISTS schedules (
-      crn INTEGER PRIMARY KEY NOT NULL,
-      start INTEGER NOT NULL,
-      end INTEGER NOT NULL,
-      day INTEGER NOT NULL,
-      buildingName TEXT NOT NULL,
-      buildingCode TEXT NOT NULL);`);
-  });
+  coursesDB.execSync(`CREATE TABLE IF NOT EXISTS courses (
+    crn INTEGER PRIMARY KEY NOT NULL,
+    title TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    description TEXT NOT NULL,
+    cid INTEGER NOT NULL,
+    section TEXT NOT NULL,
+    credits INTEGER NOT NULL);`);
+  coursesDB.execSync(`CREATE TABLE IF NOT EXISTS schedules (
+    crn INTEGER PRIMARY KEY NOT NULL,
+    start INTEGER NOT NULL,
+    end INTEGER NOT NULL,
+    day INTEGER NOT NULL,
+    buildingName TEXT NOT NULL,
+    buildingCode TEXT NOT NULL);`);
 };
 
 const insertCourse = (course: Course) => {
-  coursesDB.transaction((tx) => {
-    tx.executeSql(
-      `INSERT INTO courses (crn, title, subject, description, cid, section, credits) VALUES (?, ?, ?, ?, ?, ?, ?);`,
+  coursesDB.runSync(
+    `INSERT INTO courses (crn, title, subject, description, cid, section, credits) VALUES (?, ?, ?, ?, ?, ?, ?);`,
+    [
+      course.crn,
+      course.title,
+      course.subject,
+      course.description,
+      course.cid,
+      course.section,
+      course.credits,
+    ]
+  );
+  for (const schedule of course.times) {
+    coursesDB.runSync(
+      `INSERT INTO schedules (crn, start, end, day, buildingName, buildingCode) VALUES (?, ?, ?, ?, ?, ?);`,
       [
         course.crn,
-        course.title,
-        course.subject,
-        course.description,
-        course.cid,
-        course.section,
-        course.credits,
+        schedule.start,
+        schedule.end,
+        schedule.day,
+        schedule.buildingName,
+        schedule.buildingCode,
       ]
-    );
-  });
-  for (let schedule of course.times) {
-    coursesDB.execAsync(
-      [
-        {
-          sql: `INSERT INTO schedules (crn, start, end, day, buildingName, buildingCode) VALUES (?, ?, ?, ?, ?, ?);`,
-          args: [
-            course.crn,
-            schedule.start,
-            schedule.end,
-            schedule.day,
-            schedule.buildingName,
-            schedule.buildingCode,
-          ],
-        },
-      ],
-      false
     );
   }
 };
 
 const getDBClasses = async () => {
-  const coursesList = await coursesDB.execAsync(
-    [
-      {
-        sql: `SELECT * FROM courses;`,
-        args: [],
-      },
-    ],
-    true
-  );
-
-  const courses = coursesList[0].rows;
-
-  const schedulesList = await coursesDB.execAsync(
-    [
-      {
-        sql: `SELECT * FROM schedules;`,
-        args: [],
-      },
-    ],
-    true
-  );
-
-  const schedules = schedulesList[0].rows;
+  const courses = coursesDB.getAllSync<any>(`SELECT * FROM courses;`, []);
+  const schedules = coursesDB.getAllSync<any>(`SELECT * FROM schedules;`, []);
 
   courses.forEach((course: any) => {
     course.times = [];
@@ -108,37 +76,25 @@ const getDBClasses = async () => {
 };
 
 const getSavedCourses = async () => {
-  const results = await coursesDB.execAsync(
-    [{ sql: `SELECT * FROM courses;`, args: [] }],
-    true
-  );
-
-  const arr = results[0].rows;
-  return arr;
+  return coursesDB.getAllSync<any>(`SELECT * FROM courses;`, []);
 };
 
 const deleteCourse = (crn: number) => {
-  coursesDB.transaction((tx) => {
-    tx.executeSql(`DELETE FROM courses WHERE crn = ?;`, [crn]);
-  });
+  coursesDB.runSync(`DELETE FROM courses WHERE crn = ?;`, [crn]);
 };
 
 const deleteAll = () => {
-  coursesDB.transaction((tx) => {
-    tx.executeSql(`DELETE FROM courses;`);
-  });
-  coursesDB.transaction((tx) => {
-    tx.executeSql(`DELETE FROM schedules;`);
-  });
+  coursesDB.runSync(`DELETE FROM courses;`);
+  coursesDB.runSync(`DELETE FROM schedules;`);
 };
 
 const seeIfCourseIsSaved = async (crn: number) => {
-  const course = await coursesDB.execAsync(
-    [{ sql: `SELECT * FROM courses WHERE crn = ?;`, args: [crn] }],
-    true
+  const course = coursesDB.getAllSync<any>(
+    `SELECT * FROM courses WHERE crn = ?;`,
+    [crn]
   );
 
-  return course[0].rows.length > 0;
+  return course.length > 0;
 };
 
 export {

@@ -15,6 +15,7 @@ type Props = {
 const NativeSelect = ({ data }: Props) => {
   return (
     <Adapt when="sm" platform="touch">
+      <>
       <Sheet
         modal
         dismissOnSnapToBottom
@@ -97,6 +98,7 @@ const NativeSelect = ({ data }: Props) => {
           />
         </Select.ScrollDownButton>
       </Select.Content>
+      </>
     </Adapt>
   );
 };

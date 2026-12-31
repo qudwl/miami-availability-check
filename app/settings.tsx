@@ -69,6 +69,7 @@ const Settings = () => {
                 <Select.Value placeholder="Change Term" />
               </Select.Trigger>
               <Adapt when="sm" platform="touch">
+                <>
                 <Sheet
                   modal
                   dismissOnSnapToBottom
@@ -155,6 +156,7 @@ const Settings = () => {
                     />
                   </Select.ScrollDownButton>
                 </Select.Content>
+                </>
               </Adapt>
             </Select>
           </YStack>

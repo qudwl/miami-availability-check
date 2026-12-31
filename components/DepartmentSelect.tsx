@@ -17,6 +17,7 @@ const DepartmentSelect = ({ searchTerm, setSearchTerm }: Props) => {
       </Select.Trigger>
 
       <Adapt when="sm" platform="touch">
+        <>
         <Sheet
           modal
           dismissOnSnapToBottom
@@ -105,6 +106,7 @@ const DepartmentSelect = ({ searchTerm, setSearchTerm }: Props) => {
             />
           </Select.ScrollDownButton>
         </Select.Content>
+        </>
       </Adapt>
     </Select>
   );
