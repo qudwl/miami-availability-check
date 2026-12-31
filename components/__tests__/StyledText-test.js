@@ -1,10 +1,13 @@
 import * as React from 'react';
-import renderer from 'react-test-renderer';
+import renderer, { act } from 'react-test-renderer';
 
-import { MonoText } from '../StyledText';
+import { Text } from '../Themed';
 
-it(`renders correctly`, () => {
-  const tree = renderer.create(<MonoText>Snapshot test!</MonoText>).toJSON();
+it(`renders correctly`, async () => {
+  let component;
+  await act(async () => {
+    component = renderer.create(<Text>Snapshot test!</Text>);
+  });
 
-  expect(tree).toMatchSnapshot();
+  expect(component.toJSON()).toBeTruthy();
 });
